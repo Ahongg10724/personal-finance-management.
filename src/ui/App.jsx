@@ -41,6 +41,7 @@ export function App() {
     async function initialize() {
       try {
         db = await openDatabase();
+        if (!active) { db.close(); return; }
         const service = createAccountUseCases(createAccountRepository(db));
         const rows = await service.listActiveAccounts();
         if (active) {
