@@ -1,10 +1,16 @@
 const STORE = "transaction_drafts";
 const TYPES = new Set(["income", "expense", "transfer"]);
 const CURRENCIES = new Set(["IDR", "USD", "EUR", "SGD", "MYR", "AUD", "JPY", "CNY", "GBP"]);
-const AMOUNT = /^(?:0|[1-9]\\d*)(?:\\.\\d{1,2})?$/;
+const AMOUNT = /^(?:0|[1-9]\d*)(?:\.\d{1,2})?$/;
+const ZERO_AMOUNT = /^0(?:\.0{1,2})?$/;
+const UPDATE_FIELDS = new Set([
+  "type", "amount", "currency", "categoryId", "accountId",
+  "sourceAccountId", "destinationAccountId", "occurredAt", "note",
+]);
+const IMMUTABLE_FIELDS = new Set(["id", "createdAt", "status"]);
 
 function validateAmount(value) {
-  if (typeof value !== "string" || !AMOUNT.test(value) || /^0(?:\\.0+)?$/.test(value)) {
+  if (typeof value !== "string" || !AMOUNT.test(value) || ZERO_AMOUNT.test(value)) {
     throw new Error("INVALID_AMOUNT");
   }
   return value;
@@ -72,12 +78,23 @@ export function createTransactionDraftRepository(db, accountRepository, {
       return type ? all.filter((draft) => draft.type === type) : all;
     },
     async update(id, changes) {
+      if (!changes || typeof changes !== "object" || Array.isArray(changes)) {
+        throw new Error("INVALID_DRAFT_CHANGES");
+      }
+      for (const field of IMMUTABLE_FIELDS) {
+        if (Object.prototype.hasOwnProperty.call(changes, field)) {
+          throw new Error(`IMMUTABLE_DRAFT_FIELD:${field}`);
+        }
+      }
+      for (const field of Object.keys(changes)) {
+        if (!UPDATE_FIELDS.has(field)) throw new Error(`DRAFT_FIELD_NOT_UPDATABLE:${field}`);
+      }
       const current = await this.get(id);
       if (!current) throw new Error("DRAFT_NOT_FOUND");
-      const candidate = { ...current, ...changes };
+      const candidate = { ...current, ...changes, id: current.id, createdAt: current.createdAt, status: "draft" };
       const normalized = validateTransactionDraft(candidate, { getAccount });
       await validateAccountLinks(candidate, getAccount);
-      const next = { ...candidate, ...normalized, updatedAt: now(), status: "draft" };
+      const next = { ...candidate, ...normalized, updatedAt: now() };
       await requestResult(db.transaction(STORE, "readwrite").objectStore(STORE).put(next), "DRAFT_UPDATE_FAILED");
       return next;
     },
