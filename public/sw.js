@@ -1,5 +1,6 @@
 const CACHE_NAME = "pfm-app-shell-v1";
 const APP_SHELL = ["/", "/index.html", "/manifest.webmanifest", "/icons/pfm.svg"];
+const CACHEABLE_DESTINATIONS = new Set(["script", "style", "image", "font", "manifest", "worker"]);
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -33,6 +34,9 @@ self.addEventListener("fetch", (event) => {
     );
     return;
   }
+
+  // Do not intercept fetch/XHR or other opaque application data requests.
+  if (!CACHEABLE_DESTINATIONS.has(request.destination)) return;
 
   event.respondWith(
     caches.match(request).then((cached) => cached || fetch(request).then((response) => {
