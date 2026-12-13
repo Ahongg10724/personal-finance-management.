@@ -99,7 +99,13 @@ test("invalid currency, missing category and invalid account links are rejected"
 });
 
 test("draft update preserves ID and createdAt and rejects immutable fields", async () => {
-  const { db, accounts, drafts } = await setup();
+  const db = await openDatabase({ name: uniqueName() });
+  const accounts = createAccountRepository(db, options);
+  let clock = 0;
+  const drafts = createTransactionDraftRepository(db, accounts, {
+    ...options,
+    now: () => new Date(Date.parse("2026-12-13T00:00:00.000Z") + clock++ * 1000).toISOString(),
+  });
   const account = await accounts.create({ name: "Cash", type: "cash", currency: "IDR" });
   const draft = await drafts.create({ type: "income", amount: "100", currency: "IDR", categoryId: "gift", accountId: account.id });
   const updated = await drafts.update(draft.id, { amount: "200", note: "updated" });
@@ -107,7 +113,7 @@ test("draft update preserves ID and createdAt and rejects immutable fields", asy
   assert.equal(updated.createdAt, draft.createdAt);
   assert.equal(updated.status, "draft");
   assert.equal(updated.amount, "200");
-  assert.notEqual(updated.updatedAt, undefined);
+  assert.ok(Date.parse(updated.updatedAt) > Date.parse(draft.createdAt));
   assert.equal((await drafts.list()).length, 1);
   await assert.rejects(drafts.update(draft.id, { id: "replacement-id" }), /IMMUTABLE_DRAFT_FIELD:id/);
   await assert.rejects(drafts.update(draft.id, { createdAt: "2000-01-01T00:00:00.000Z" }), /IMMUTABLE_DRAFT_FIELD:createdAt/);
@@ -115,7 +121,7 @@ test("draft update preserves ID and createdAt and rejects immutable fields", asy
   await assert.rejects(drafts.update(draft.id, { unexpected: true }), /DRAFT_FIELD_NOT_UPDATABLE:unexpected/);
   assert.equal((await drafts.get(draft.id)).createdAt, draft.createdAt);
   assert.equal((await drafts.list()).length, 1);
-  await assert.equal(await drafts.delete(draft.id), true);
+  assert.equal(await drafts.delete(draft.id), true);
   assert.equal(await drafts.get(draft.id), null);
   db.close();
 });
