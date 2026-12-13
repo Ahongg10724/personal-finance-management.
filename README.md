@@ -2,81 +2,65 @@
 
 An independent personal finance management project designed around reliable financial records, multi-device access, and recoverable user data.
 
-> **Project status:** P2 remediation in progress  
-> **Implementation status:** P0, P1 and P2 foundations merged; P2 remediation authorized on a bounded feature branch. P3 is not authorized.
+> **Project status:** IMP-01 — Application & PWA Foundation in progress on a scoped feature branch.  
+> **Verified main baseline:** P2 foundations and P2 remediation merged through `795a48018126d2569d1ad64a16fb6f69771554ee`.
 
 ## Project Direction
 
-PFM is intended to evolve from a simple household envelope-budgeting application into a personal finance management system that can be accessed by the same user across multiple devices.
-
-The project prioritizes correctness of financial records and protection of user data before application implementation.
+PFM is intended to evolve into a personal finance management system that can be accessed by the same user across multiple devices. The project prioritizes correctness of financial records and protection of user data before production financial operations are enabled.
 
 ## Product Principles
 
-- **Financial integrity:** financial transactions must remain traceable and internally consistent.
-- **Multi-device access:** one user account can access their data from multiple authorized devices.
+- **Financial integrity:** financial transactions remain traceable and internally consistent.
+- **Local-first experience:** drafts and permitted local data remain usable without a network connection.
+- **Multi-device access:** authoritative financial operations require a controlled commit authority.
 - **Controlled synchronization:** synchronization must not silently overwrite or duplicate financial operations.
 - **Recoverability:** backup and restore processes must preserve data integrity and transaction history.
-- **Data protection:** user data must be isolated and protected through explicit access controls.
-- **Governed change:** implementation and repository changes require the appropriate Founder authorization.
+- **Governed change:** repository changes require bounded Founder authorization.
 
 ## Implemented Foundations
 
 - **P0:** repository foundation, governance skeleton and CI.
 - **P1:** local IndexedDB database foundation, migration and command outbox.
 - **P2:** Account repository and income, expense and transfer transaction drafts.
+- **P2 remediation:** amount validation, draft identity protections, persistence and migration tests; merged to main in PR #4.
 
-P2 stores draft intent only. Ledger posting, journal entries and authoritative balance mutation are not implemented in P2.
+P2 stores draft intent only. It does not create journal entries, post transactions, calculate authoritative balances, mutate ledger state, sync to a server, or authenticate users.
 
 ## Current Work State
 
-- PFM-P2 Final Audit identified seven remediation findings.
-- PFM-P2-RS-001 V1.1 is an accepted remediation baseline.
-- PFM-P2-IA-001 V1.0 authorizes bounded remediation on branch feat/pfm-p2-remediation.
-- Remediation is in progress; final acceptance is pending.
-- Android browser/PWA persistence verification remains a separate required evidence item.
-- P3 is on hold and is not authorized.
+- **IMP-01:** Application & PWA Foundation authorized on `feat/pfm-application-pwa-foundation`.
+- Frontend shell, account workspace, application use-case boundary, Vite build, PWA manifest and offline shell are being added within the bounded IMP-01 scope.
+- Android browser/PWA persistence and installation verification remain required device-level evidence.
+- Ledger posting, journal entries, authoritative balances, server authority, authentication, synchronization, backup/restore UI, period closing, and FX are outside IMP-01.
+- CT-08 design baseline is Founder-ratified; subsequent financial work packages require their own bounded implementation scope and verification.
 
-## Project Governance
+## Architecture Direction
 
-Work is organized through audit and design work packages. Decisions are recorded with explicit status:
+The intended dependency direction is:
+
+`UI → Application / Use Cases → Domain / Repositories → Storage Adapter → IndexedDB`
+
+UI components must not access IndexedDB directly. The PWA service worker caches the application shell and same-origin static resources only; it does not cache API requests or financial command responses.
+
+## Governance
+
+Statuses are explicit:
 
 - **Proposed:** under review; not approved.
-- **Accepted baseline:** a Founder decision accepted for design evaluation; not necessarily locked.
+- **Founder Ratified:** design baseline accepted by the Founder.
 - **Locked:** formally finalized and controlled against unapproved changes.
-- **Authorized for implementation:** explicit permission to implement a defined scope.
+- **Implementation Authorized:** explicit permission for a bounded implementation scope.
+- **Verified:** acceptance evidence exists and has passed review.
 
-Acceptance of a design decision does not, by itself, authorize code changes. Every implementation authorization has a bounded repository, branch, file scope, exclusions, acceptance criteria and validity period.
-
-## Initial Product Scope
-
-The design work is expected to cover:
-
-- User identity and authentication
-- Accounts and financial balances
-- Transaction ledger for income, expenses, and transfers
-- Budgets, envelopes, savings, and reporting
-- Draft, validation, posting, cancellation, and correction workflows
-- Multi-device synchronization and conflict handling
-- Idempotency and transaction integrity
-- Backup, restore, audit evidence, and trusted checkpoints
-
-These items describe the intended product direction; they are not a statement that all features have been implemented.
-
-## Repository Structure
-
-- governance/ — Founder decisions and approval records
-- audit/ — system audit and master audit register
-- specifications/ — financial and technical specifications
-- architecture/ — approved system architecture
-- implementation/ — implementation plans and authorized work packages
-- tests/ — acceptance criteria and verification plans
+Design ratification does not itself authorize unrelated code changes. Every implementation authorization defines repository, branch, scope, exclusions, acceptance criteria and review requirements.
 
 ## Change Control
 
-All changes must remain within the scope explicitly approved by the Founder. The main branch is not modified directly; remediation is developed on a scoped feature branch and submitted for review. Merge to main requires separate explicit Founder action.
-
-The original belanja-keluarga repository is separate and is not modified or copied as part of this project.
+- Do not modify `main` directly.
+- Work on the authorized feature branch and submit a pull request for review.
+- No merge to `main` without separate explicit Founder action.
+- The original `belanja-keluarga` repository is separate and is not modified or copied.
 
 ---
 
