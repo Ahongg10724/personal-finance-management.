@@ -4,7 +4,7 @@ on:
   pull_request:
     branches: [main]
   push:
-    branches: [main, "feat/pfm-repository-foundation"]
+    branches: [main, "feat/**"]
 
 permissions:
   contents: read
@@ -20,7 +20,15 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
       - name: Check required documentation
         run: python scripts/check_docs.py
       - name: Run repository foundation tests
         run: python -m unittest discover -s tests -p "test_*.py" -v
+      - name: Install pinned storage test dependency
+        run: npm install --ignore-scripts --no-audit --no-fund
+      - name: Run local database and migration tests
+        run: npm test
