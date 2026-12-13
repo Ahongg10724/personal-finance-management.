@@ -1,0 +1,21 @@
+{
+  "id": "/",
+  "name": "Personal Finance Management",
+  "short_name": "PFM",
+  "description": "Personal Finance Management — local-first financial records.",
+  "lang": "id-ID",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f3f6fa",
+  "theme_color": "#10243a",
+  "icons": [
+    {
+      "src": "/icons/pfm.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
