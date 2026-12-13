@@ -1,0 +1,26 @@
+name: Repository Foundation CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main, "feat/pfm-repository-foundation"]
+
+permissions:
+  contents: read
+
+jobs:
+  repository-foundation:
+    name: Documentation and test skeleton
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Check required documentation
+        run: python scripts/check_docs.py
+      - name: Run repository foundation tests
+        run: python -m unittest discover -s tests -p "test_*.py" -v
