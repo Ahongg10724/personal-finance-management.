@@ -2,8 +2,8 @@
 
 An independent personal finance management project designed around reliable financial records, multi-device access, and recoverable user data.
 
-> **Project status:** Audit & Design Phase  
-> **Implementation status:** Not authorized
+> **Project status:** P2 remediation in progress  
+> **Implementation status:** P0, P1 and P2 foundations merged; P2 remediation authorized on a bounded feature branch. P3 is not authorized.
 
 ## Project Direction
 
@@ -20,7 +20,35 @@ The project prioritizes correctness of financial records and protection of user 
 - **Data protection:** user data must be isolated and protected through explicit access controls.
 - **Governed change:** implementation and repository changes require the appropriate Founder authorization.
 
-## Initial Scope
+## Implemented Foundations
+
+- **P0:** repository foundation, governance skeleton and CI.
+- **P1:** local IndexedDB database foundation, migration and command outbox.
+- **P2:** Account repository and income, expense and transfer transaction drafts.
+
+P2 stores draft intent only. Ledger posting, journal entries and authoritative balance mutation are not implemented in P2.
+
+## Current Work State
+
+- PFM-P2 Final Audit identified seven remediation findings.
+- PFM-P2-RS-001 V1.1 is an accepted remediation baseline.
+- PFM-P2-IA-001 V1.0 authorizes bounded remediation on branch feat/pfm-p2-remediation.
+- Remediation is in progress; final acceptance is pending.
+- Android browser/PWA persistence verification remains a separate required evidence item.
+- P3 is on hold and is not authorized.
+
+## Project Governance
+
+Work is organized through audit and design work packages. Decisions are recorded with explicit status:
+
+- **Proposed:** under review; not approved.
+- **Accepted baseline:** a Founder decision accepted for design evaluation; not necessarily locked.
+- **Locked:** formally finalized and controlled against unapproved changes.
+- **Authorized for implementation:** explicit permission to implement a defined scope.
+
+Acceptance of a design decision does not, by itself, authorize code changes. Every implementation authorization has a bounded repository, branch, file scope, exclusions, acceptance criteria and validity period.
+
+## Initial Product Scope
 
 The design work is expected to cover:
 
@@ -33,42 +61,22 @@ The design work is expected to cover:
 - Idempotency and transaction integrity
 - Backup, restore, audit evidence, and trusted checkpoints
 
-These items describe the intended design scope; they are not a statement that the features have been implemented.
-
-## Project Governance
-
-Work is organized through audit and design work packages. Decisions are recorded with explicit status:
-
-- **Proposed:** under review; not approved.
-- **Accepted baseline:** a Founder decision accepted for design evaluation; not necessarily locked.
-- **Locked:** formally finalized and controlled against unapproved changes.
-- **Authorized for implementation:** explicit permission to implement a defined scope.
-
-Acceptance of a design decision does not, by itself, authorize code changes.
-
-## Current Work State
-
-- Repository established as the documentation home for PFM.
-- System audit findings and financial-management design are under review.
-- Technical architecture and implementation planning are pending completion of the relevant design gates.
-- No application implementation is authorized at this stage.
+These items describe the intended product direction; they are not a statement that all features have been implemented.
 
 ## Repository Structure
 
-The planned documentation areas are:
-
-- `governance/` — Founder decisions and approval records
-- `audit/` — system audit and master audit register
-- `specifications/` — financial and technical specifications
-- `architecture/` — approved system architecture
-- `implementation/` — implementation plans and authorized work packages
-- `tests/` — acceptance criteria and verification plans
-
-Directories and documents will be added through separately reviewed changes.
+- governance/ — Founder decisions and approval records
+- audit/ — system audit and master audit register
+- specifications/ — financial and technical specifications
+- architecture/ — approved system architecture
+- implementation/ — implementation plans and authorized work packages
+- tests/ — acceptance criteria and verification plans
 
 ## Change Control
 
-Do not treat this repository as authorization to implement the application. Changes must remain within the scope explicitly approved by the Founder. The original `belanja-keluarga` repository is separate and is not modified or copied as part of this initial repository setup.
+All changes must remain within the scope explicitly approved by the Founder. The main branch is not modified directly; remediation is developed on a scoped feature branch and submitted for review. Merge to main requires separate explicit Founder action.
+
+The original belanja-keluarga repository is separate and is not modified or copied as part of this project.
 
 ---
 
