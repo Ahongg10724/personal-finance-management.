@@ -180,3 +180,70 @@ test("populated v2 database migrates to v3 preserving P1 records", async () => {
   v3.close();
   await deleteDatabase(name);
 });
+
+
+test("failed v2-to-v3 migration rolls back and preserves all v2 data", async () => {
+  const name = uniqueName();
+  const v2 = await new Promise((resolve, reject) => {
+    const request = indexedDB.open(name, 2);
+    request.onupgradeneeded = () => {
+      const db = request.result;
+      db.createObjectStore("metadata", { keyPath: "key" });
+      db.createObjectStore("migration_journal", { keyPath: "id" });
+      const outbox = db.createObjectStore("command_outbox", { keyPath: "commandId" });
+      outbox.createIndex("by_status", "status");
+      outbox.createIndex("by_created_at", "createdAt");
+      db.createObjectStore("quarantine", { keyPath: "id" });
+    };
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error);
+  });
+
+  await new Promise((resolve, reject) => {
+    const tx = v2.transaction(["metadata", "command_outbox", "quarantine"], "readwrite");
+    tx.objectStore("metadata").put({ key: "rollback-check", value: "metadata-intact" });
+    tx.objectStore("command_outbox").put({
+      commandId: "rollback-command",
+      payloadFingerprint: "sha256:rollback",
+      status: "LOCAL_SAVED",
+      createdAt: "2026-12-13T00:00:00.000Z",
+    });
+    tx.objectStore("quarantine").put({ id: "rollback-quarantine", reason: "preserve-me" });
+    tx.oncomplete = resolve;
+    tx.onerror = () => reject(tx.error);
+  });
+  v2.close();
+
+  await assert.rejects(
+    openDatabase({ name, migrationHook: () => { throw new Error("INJECTED_V2_TO_V3_FAILURE"); } }),
+    /INJECTED_V2_TO_V3_FAILURE/,
+  );
+
+  const reopened = await new Promise((resolve, reject) => {
+    const request = indexedDB.open(name);
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error);
+  });
+  try {
+    assert.equal(reopened.version, 2);
+    assert.equal(reopened.objectStoreNames.contains("accounts"), false);
+    assert.equal(reopened.objectStoreNames.contains("transaction_drafts"), false);
+    const tx = reopened.transaction(["metadata", "command_outbox", "quarantine"], "readonly");
+    const read = (store, key) => new Promise((resolve, reject) => {
+      const request = tx.objectStore(store).get(key);
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+    const [metadata, command, quarantine] = await Promise.all([
+      read("metadata", "rollback-check"),
+      read("command_outbox", "rollback-command"),
+      read("quarantine", "rollback-quarantine"),
+    ]);
+    assert.equal(metadata.value, "metadata-intact");
+    assert.equal(command.payloadFingerprint, "sha256:rollback");
+    assert.equal(quarantine.reason, "preserve-me");
+  } finally {
+    reopened.close();
+    await deleteDatabase(name);
+  }
+});
