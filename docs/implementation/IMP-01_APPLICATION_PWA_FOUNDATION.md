@@ -3,7 +3,7 @@
 **Authorization:** PFM-IMP-IA-001 V1.0  
 **Branch:** `feat/pfm-application-pwa-foundation`  
 **Base:** `795a48018126d2569d1ad64a16fb6f69771554ee`  
-**Status:** Implementation in progress; automated verification pending.
+**Status:** Implementation in progress; automated CI verification passed; Android/PWA device verification pending.
 
 ## Objective
 
@@ -43,6 +43,8 @@ Automated:
 - Existing Node storage and P2 domain tests.
 - Application use-case tests.
 - Vite production build.
+
+Latest automated evidence: GitHub Actions run #57, commit `aa6aa46c56e2dc05200553093f5899f7f19bd2db` — all workflow steps completed successfully, including documentation checks, repository tests, storage/domain/application tests, and production build.
 
 Manual/device:
 - Installability on Android Chrome.
