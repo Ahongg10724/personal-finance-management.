@@ -1,32 +1,32 @@
-# Local Database Architecture — P1
+# Local Database & Domain Architecture — P1/P2
 
-## Technology decision
-P1 uses browser-native IndexedDB behind a small repository adapter. This is appropriate for a mobile-first PWA and avoids coupling the data layer to a UI framework. This decision applies only to local persistence; it does not select the future server database.
+## Persistence
+The application uses browser-native IndexedDB in `pfm_local`. Current schema version: **3**.
+Schema upgrades execute only inside IndexedDB versionchange transactions. Existing stores and records are preserved. Migration failure must abort the upgrade and retain the prior usable database.
 
-## Database
-- Name: `pfm_local`
-- Current schema version: 2
-- Store `metadata`: keyPath `key`; application/database metadata.
-- Store `migration_journal`: keyPath `id`; append-only schema migration evidence.
-- Store `command_outbox`: keyPath `commandId`; locally durable commands, with indexes on `status` and `createdAt`.
-- Store `quarantine`: keyPath `id`; isolated records retained for later recovery/reconciliation.
+## Stores
+- `metadata` — application/database metadata.
+- `migration_journal` — append-only schema migration evidence.
+- `command_outbox` — locally durable commands; no network delivery in P1/P2.
+- `quarantine` — isolated records for later recovery/reconciliation.
+- `accounts` — local account entities keyed by immutable `id`.
+- `transaction_drafts` — editable income, expense, and transfer drafts keyed by immutable `id`.
 
-## Migration contract
-- Schema versions increase monotonically.
-- A migration runs only in IndexedDB's versionchange transaction.
-- Existing records must remain intact unless a separately specified deterministic transform says otherwise.
-- Migration failure aborts the versionchange transaction; the prior database version and records remain readable.
-- Each applied migration records fromVersion, toVersion, appliedAt, and migrationId.
-- Migrations must be deterministic and safe to retry after a failed upgrade.
-- Never delete/recreate a populated store merely to simplify an upgrade.
+## P2 account contract
+Account fields: `id`, `name`, `type`, `currency`, `status`, `createdAt`, `updatedAt`.
+Supported types: `cash`, `bank`, `e_wallet`, `other`. Supported currencies in P2: IDR, USD, EUR, SGD, MYR, AUD, JPY, CNY, GBP. Accounts can be created, read, listed, updated, and archived. Archive is reversible through update to active; archived accounts cannot be selected for new or edited drafts.
 
-## Outbox contract
-- Persist a command before attempting network delivery.
-- commandId is unique and immutable.
-- payloadFingerprint is immutable after first persistence.
-- Same commandId and same fingerprint returns the existing record; same commandId with a different fingerprint is rejected.
-- Outbox states: LOCAL_SAVED, SYNC_PENDING, SERVER_ACCEPTED, SUCCEEDED, REJECTED, UNKNOWN, RECONCILIATION_PENDING.
-- P1 does not implement network delivery or financial posting.
+## P2 transaction draft contract
+- Types: `income`, `expense`, `transfer`.
+- Amount is a positive decimal string with up to two fractional digits; floating-point arithmetic is not used.
+- Currency is an explicit supported ISO-style code and must match linked account currency.
+- Income/expense require one active account and a non-empty category ID.
+- Transfer requires distinct active source/destination accounts in the same currency; category is not applicable.
+- Draft records have `status: draft`, timestamps, optional note and occurrence timestamp.
+- Drafts can be created, read, listed, updated, and deleted before posting.
 
-## P1 exclusions
-No account, transaction, journal, budget, user-authentication, or remote-sync stores are created in this phase. Those schemas belong to later approved phases.
+## Financial boundary
+P2 stores draft intent only. It does not create journal entries, post transactions, calculate authoritative balances, mutate ledger state, sync to a server, or treat drafts as financial facts. Ledger posting and balance effects are deferred to P3.
+
+## Outbox
+P1 command identity/fingerprint rules remain unchanged. P2 does not dispatch outbox commands.
