@@ -44,7 +44,7 @@ Automated:
 - Application use-case tests.
 - Vite production build.
 
-Latest automated evidence: GitHub Actions run #57, commit `aa6aa46c56e2dc05200553093f5899f7f19bd2db` — all workflow steps completed successfully, including documentation checks, repository tests, storage/domain/application tests, and production build.
+Automated evidence: GitHub Actions run #57 passed on commit `aa6aa46c56e2dc05200553093f5899f7f19bd2db`; run #61 also passed on commit `83b94a9572d45a97ad8d06c6cb1b6dadaf889b0d`. Both runs completed documentation checks, repository tests, storage/domain/application tests, and the production build.
 
 Manual/device:
 - Installability on Android Chrome.
