@@ -68,7 +68,7 @@ test("populated v1 database migrates to v2 without losing user data", async () =
   v1.close();
 
   const v2 = await openDatabase({ name });
-  assert.equal(v2.version, 2);
+  assert.equal(v2.version, 3);
   const metadata = await new Promise((resolve, reject) => {
     const request = v2.transaction("metadata").objectStore("metadata").get("profile");
     request.onsuccess = () => resolve(request.result);
@@ -77,6 +77,8 @@ test("populated v1 database migrates to v2 without losing user data", async () =
   assert.equal(metadata.value, "preserve-me");
   assert.equal((await getOutboxCommand(v2, "cmd-existing")).status, "SYNC_PENDING");
   assert.equal(v2.objectStoreNames.contains("quarantine"), true);
+  assert.equal(v2.objectStoreNames.contains("accounts"), true);
+  assert.equal(v2.objectStoreNames.contains("transaction_drafts"), true);
   v2.close();
   await deleteDatabase(name);
 });
@@ -133,5 +135,48 @@ test("outbox returns original command for exact retry and rejects altered payloa
   );
   assert.equal((await getOutboxCommand(db, "cmd-1")).payloadFingerprint, "sha256:one");
   db.close();
+  await deleteDatabase(name);
+});
+
+test("populated v2 database migrates to v3 preserving P1 records", async () => {
+  const name = uniqueName();
+  const v2 = await new Promise((resolve, reject) => {
+    const request = indexedDB.open(name, 2);
+    request.onupgradeneeded = () => {
+      const db = request.result;
+      db.createObjectStore("metadata", { keyPath: "key" });
+      db.createObjectStore("migration_journal", { keyPath: "id" });
+      const outbox = db.createObjectStore("command_outbox", { keyPath: "commandId" });
+      outbox.createIndex("by_status", "status");
+      outbox.createIndex("by_created_at", "createdAt");
+      db.createObjectStore("quarantine", { keyPath: "id" });
+    };
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error);
+  });
+  await new Promise((resolve, reject) => {
+    const tx = v2.transaction(["metadata", "command_outbox", "quarantine"], "readwrite");
+    tx.objectStore("metadata").put({ key: "p2-migration", value: "keep" });
+    tx.objectStore("command_outbox").put({ commandId: "p1-cmd", payloadFingerprint: "fp", status: "LOCAL_SAVED", createdAt: "2026-12-13T00:00:00.000Z" });
+    tx.objectStore("quarantine").put({ id: "q1", reason: "preserve" });
+    tx.oncomplete = resolve;
+    tx.onerror = () => reject(tx.error);
+  });
+  v2.close();
+  const v3 = await openDatabase({ name });
+  assert.equal(v3.version, 3);
+  assert.equal(v3.objectStoreNames.contains("accounts"), true);
+  assert.equal(v3.objectStoreNames.contains("transaction_drafts"), true);
+  const tx = v3.transaction(["metadata", "command_outbox", "quarantine"], "readonly");
+  const values = await Promise.all(["metadata", "command_outbox", "quarantine"].map((store, i) => new Promise((resolve, reject) => {
+    const key = ["p2-migration", "p1-cmd", "q1"][i];
+    const request = tx.objectStore(store).get(key);
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error);
+  })));
+  assert.equal(values[0].value, "keep");
+  assert.equal(values[1].payloadFingerprint, "fp");
+  assert.equal(values[2].reason, "preserve");
+  v3.close();
   await deleteDatabase(name);
 });
