@@ -6,9 +6,15 @@ REQUIRED = [
     "README.md",
     "docs/governance/README.md",
     "docs/governance/authorizations/PFM-IMPL-001.md",
+    "docs/governance/authorizations/PFM-P1-001.md",
     "docs/specifications/README.md",
     "docs/audit/REPOSITORY_READINESS.md",
+    "docs/audit/PFM_P1_TEST_PLAN.md",
+    "docs/architecture/LOCAL_DATABASE.md",
+    "src/storage/database.js",
     "tests/README.md",
+    "tests/storage/database.test.js",
+    "package.json",
 ]
 
 def main() -> int:
@@ -26,7 +32,7 @@ def main() -> int:
     if failures:
         print("\n".join(failures), file=sys.stderr)
         return 1
-    print(f"Repository documentation check passed ({len(REQUIRED)} files).")
+    print(f"Repository documentation/code check passed ({len(REQUIRED)} files).")
     return 0
 
 if __name__ == "__main__":
