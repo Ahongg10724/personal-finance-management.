@@ -48,7 +48,7 @@ function execute(db, {
   operationId, operationType, aggregateId, payload, stores, mutate,
 }) {
   requireOperation({ operationId });
-  const payloadFingerprint = fingerprint({ operationType, aggregateId, payload });
+  const payloadFingerprint = fingerprint({ operationType, payload });
   return new Promise((resolve, reject) => {
     const tx = db.transaction([...new Set([...stores, STORES.operations, STORES.audit])], "readwrite");
     const registry = tx.objectStore(STORES.operations);
