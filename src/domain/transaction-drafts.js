@@ -80,14 +80,14 @@ function activeAccounts(tx, input, callback, fail) {
   next(0);
 }
 
-function resolveCategory(tx, input, current, callback, fail) {
+function resolveCategory(tx, input, current, callback, fail, forceSnapshotRefresh = false) {
   if (input.type === "transfer") {
     callback({ categoryId: null, categoryType: null, categoryNameSnapshot: null, categoryVersionSnapshot: null, categoryResolution: "resolved" });
     return;
   }
   const categoryId = String(input.categoryId ?? "").trim();
   const categoryStore = tx.objectStore(CATEGORY_STORE);
-  const changed = !current || categoryId !== current.categoryId;
+  const changed = !current || categoryId !== current.categoryId || forceSnapshotRefresh;
   const read = categoryStore.get(categoryId);
   read.onsuccess = () => {
     const category = read.result;
@@ -207,7 +207,9 @@ export function createTransactionDraftRepository(db, accountRepository, {
 } = {}) {
   return {
     create(input, operation = {}) {
-      const normalized = validateTransactionDraft(input);
+      let normalized;
+      try { normalized = validateTransactionDraft(input); }
+      catch (error) { return Promise.reject(error); }
       const timestamp = now();
       const draftId = idFactory();
       const operationId = operation.operationId ?? operationIdFactory();
@@ -244,12 +246,12 @@ export function createTransactionDraftRepository(db, accountRepository, {
     },
 
     update(id, changes, operation = {}) {
-      if (!changes || typeof changes !== "object" || Array.isArray(changes)) throw new Error("INVALID_DRAFT_CHANGES");
+      if (!changes || typeof changes !== "object" || Array.isArray(changes)) return Promise.reject(new Error("INVALID_DRAFT_CHANGES"));
       for (const field of IMMUTABLE_FIELDS) {
-        if (Object.prototype.hasOwnProperty.call(changes, field)) throw new Error(`IMMUTABLE_DRAFT_FIELD:${field}`);
+        if (Object.prototype.hasOwnProperty.call(changes, field)) return Promise.reject(new Error(`IMMUTABLE_DRAFT_FIELD:${field}`));
       }
       for (const field of Object.keys(changes)) {
-        if (!UPDATE_FIELDS.has(field)) throw new Error(`DRAFT_FIELD_NOT_UPDATABLE:${field}`);
+        if (!UPDATE_FIELDS.has(field)) return Promise.reject(new Error(`DRAFT_FIELD_NOT_UPDATABLE:${field}`));
       }
       const operationId = operation.operationId ?? operationIdFactory();
       return runMutation(db, {
@@ -271,7 +273,7 @@ export function createTransactionDraftRepository(db, accountRepository, {
                 const write = tx.objectStore(STORE).put(next);
                 write.onsuccess = () => complete(next);
                 write.onerror = () => fail(write.error ?? new Error("DRAFT_UPDATE_FAILED"));
-              }, fail);
+              }, fail, Object.prototype.hasOwnProperty.call(changes, "categoryId"));
             }, fail);
           };
           read.onerror = () => fail(read.error ?? new Error("DRAFT_READ_FAILED"));
