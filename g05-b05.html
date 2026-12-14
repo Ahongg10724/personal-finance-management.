@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#101827" />
+  <title>PFM — G05-B05 Failure & Recovery</title>
+  <style>
+    :root { font-family: Inter, system-ui, sans-serif; color: #172033; background: #f3f5f8; }
+    body { margin: 0; padding: 18px; } main { max-width: 780px; margin: auto; }
+    .panel { background: white; border: 1px solid #dce2ea; border-radius: 14px; padding: 16px; margin: 14px 0; }
+    .warning { background: #fff4d6; border: 1px solid #e7c66c; border-radius: 12px; padding: 14px; }
+    .muted { color: #596579; line-height: 1.5; }
+    button { border: 0; border-radius: 10px; padding: 13px 16px; margin: 5px 6px 5px 0; background: #172b4d; color: white; font-weight: 650; }
+    button:disabled { opacity: .5; } .secondary { background: #e6ebf2; color: #172033; }
+    pre { white-space: pre-wrap; overflow-wrap: anywhere; background: #101827; color: #e5edf8; padding: 14px; border-radius: 10px; max-height: 480px; overflow: auto; font-size: 12px; }
+    .status { font-weight: 700; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>G05-B05 — Blocked Tabs, Migration Failure & Transaction Abort</h1>
+  <p class="muted">Jalankan satu kali pada browser uji. Semua data yang dibuat bersifat sintetis dan terisolasi.</p>
+  <div class="warning"><strong>Batas keselamatan:</strong> hanya membuat database <code>pfm_g05_b05_sandbox_*</code>. Tidak mengakses <code>pfm_local</code> atau database aplikasi lain. Cleanup hanya untuk nama database yang dibuat oleh sesi ini dan memerlukan konfirmasi.</div>
+  <section class="panel"><h2>Lingkungan</h2><pre id="environment">Memuat diagnostik...</pre></section>
+  <section class="panel">
+    <h2>Eksekusi benchmark</h2>
+    <p class="muted">Menjalankan blocked upgrade, injected migration abort, dan multi-store transaction abort.</p>
+    <button id="run">Jalankan B05</button>
+    <button id="download" class="secondary" disabled>Unduh JSON</button>
+    <button id="cleanup" class="secondary" disabled>Hapus sandbox sesi ini</button>
+  </section>
+  <section class="panel"><h2>Hasil</h2><p id="status" class="status">Menunggu eksekusi.</p><pre id="output">Belum ada hasil.</pre></section>
+</main>
+<script type="module" src="/src/g05-b05.js"></script>
+</body>
+</html>
