@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#101827" />
+  <title>PFM — G05-B04 Resource Probe</title>
+  <style>
+    :root { font-family: Inter, system-ui, sans-serif; color: #172033; background: #f3f5f8; }
+    body { margin: 0; padding: 18px; } main { max-width: 760px; margin: auto; }
+    .panel { background: white; border: 1px solid #dce2ea; border-radius: 14px; padding: 16px; margin: 14px 0; }
+    .warning { background: #fff4d6; border: 1px solid #e7c66c; border-radius: 12px; padding: 14px; }
+    .muted { color: #596579; line-height: 1.5; }
+    button { border: 0; border-radius: 10px; padding: 13px 16px; margin: 5px 6px 5px 0; background: #172b4d; color: white; font-weight: 650; }
+    button:disabled { opacity: .5; } .secondary { background: #e6ebf2; color: #172033; }
+    pre { white-space: pre-wrap; overflow-wrap: anywhere; background: #101827; color: #e5edf8; padding: 14px; border-radius: 10px; max-height: 440px; overflow: auto; font-size: 12px; }
+    .status { font-weight: 700; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>G05-B04 — Storage & Memory Constraint Probe</h1>
+  <p class="muted">Pengujian terbatas pada browser ini. Jalankan hanya saat perangkat tidak sedang melakukan pekerjaan penting.</p>
+  <div class="warning"><strong>Batas keselamatan:</strong> hanya membuat satu database bernama <code>pfm_g05_b04_sandbox_*</code>; maksimum 16 MiB data IndexedDB dan 8 MiB probe memory sementara. Tidak mengakses <code>pfm_local</code>, tidak memenuhi storage perangkat, dan tidak memaksa kondisi out-of-memory.</div>
+  <section class="panel">
+    <h2>Lingkungan</h2><pre id="environment">Memuat diagnostik...</pre>
+  </section>
+  <section class="panel">
+    <h2>Eksekusi benchmark</h2>
+    <p class="muted">Satu kali proses menulis 16 record sintetis berukuran 1 MiB, mengukur estimasi storage, menguji persistence setelah buka ulang, lalu menjalankan probe memory sementara maksimal 8 MiB.</p>
+    <button id="run">Jalankan B04</button>
+    <button id="download" class="secondary" disabled>Unduh JSON</button>
+    <button id="cleanup" class="secondary" disabled>Hapus sandbox ini</button>
+  </section>
+  <section class="panel">
+    <h2>Hasil</h2><p id="status" class="status">Menunggu eksekusi.</p><pre id="output">Belum ada hasil.</pre>
+  </section>
+</main>
+<script type="module" src="/src/g05-b04.js"></script>
+</body>
+</html>
