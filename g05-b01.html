@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#101827" />
+    <title>PFM — G05-B01 Migration Benchmark</title>
+    <style>
+      :root { font-family: Inter, system-ui, sans-serif; color: #172033; background: #f3f5f8; }
+      body { margin: 0; padding: 20px; }
+      main { max-width: 760px; margin: 0 auto; }
+      h1 { font-size: 1.45rem; margin-bottom: 6px; }
+      .muted { color: #596579; line-height: 1.5; }
+      .warning { padding: 14px; background: #fff4d6; border: 1px solid #e7c66c; border-radius: 12px; }
+      .panel { background: white; border: 1px solid #dce2ea; border-radius: 14px; padding: 16px; margin: 14px 0; }
+      .meta { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+      .meta div { background: #f5f7fa; border-radius: 9px; padding: 10px; overflow-wrap: anywhere; }
+      button { border: 0; border-radius: 10px; padding: 13px 16px; font-weight: 650; margin: 5px 6px 5px 0; background: #172b4d; color: white; }
+      button.secondary { background: #e6ebf2; color: #172033; }
+      button:disabled { opacity: .5; }
+      pre { white-space: pre-wrap; overflow-wrap: anywhere; background: #101827; color: #e5edf8; padding: 14px; border-radius: 10px; max-height: 420px; overflow: auto; font-size: 12px; }
+      .status { font-weight: 700; }
+      @media (max-width: 520px) { body { padding: 12px; } .meta { grid-template-columns: 1fr; } }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>G05-B01 — Benchmark Migrasi 100 Draft</h1>
+      <p class="muted">Harness terisolasi untuk menguji migrasi IndexedDB schema v3 ke v4 pada browser perangkat. Tidak menggunakan database utama PFM.</p>
+      <div class="warning"><strong>PERINGATAN DATA</strong><br/>Harness hanya membuat database bernama <code>pfm_g05_b01_sandbox_*</code>. Jangan mengubah nama prefix. Database utama <code>pfm_local</code> tidak dibuka, dibaca, atau dihapus oleh harness ini.</div>
+      <section class="panel">
+        <h2>Profil browser</h2>
+        <div id="environment" class="meta"></div>
+      </section>
+      <section class="panel">
+        <h2>Fixture B01</h2>
+        <div class="meta">
+          <div><strong>100</strong><br/>Total draft</div>
+          <div><strong>80</strong><br/>Referensi kategori valid</div>
+          <div><strong>15</strong><br/>Referensi tidak dikenal</div>
+          <div><strong>5</strong><br/>Referensi beda tipe</div>
+        </div>
+        <p class="muted">Semua data bersifat sintetis. Fixture: 40 income valid, 40 expense valid, 15 expense dengan kategori tidak dikenal, dan 5 expense dengan kategori income.</p>
+        <button id="run">Jalankan benchmark B01</button>
+        <button id="download" class="secondary" disabled>Unduh laporan JSON</button>
+        <button id="cleanup" class="secondary" disabled>Hapus database sandbox ini</button>
+      </section>
+      <section class="panel">
+        <h2>Hasil</h2>
+        <p id="status" class="status">Menunggu eksekusi.</p>
+        <pre id="output">Belum ada hasil benchmark.</pre>
+      </section>
+    </main>
+    <script type="module" src="/src/g05-b01.js"></script>
+  </body>
+</html>
