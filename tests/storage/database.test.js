@@ -43,14 +43,14 @@ test("fresh database opens at current version and has all stores", async () => {
   const name = uniqueName();
   const db = await openDatabase({ name });
   assert.equal(db.version, DATABASE_VERSION);
-  for (const store of ["metadata", "migration_journal", "command_outbox", "quarantine"]) {
+  for (const store of ["metadata", "migration_journal", "command_outbox", "quarantine", "categories", "category_name_history", "operation_registry", "transaction_audit_events"]) {
     assert.equal(db.objectStoreNames.contains(store), true);
   }
   db.close();
   await deleteDatabase(name);
 });
 
-test("populated v1 database migrates to v2 without losing user data", async () => {
+test("populated v1 database migrates to v4 without losing user data", async () => {
   const name = uniqueName();
   const v1 = await openV1(name);
   await new Promise((resolve, reject) => {
@@ -68,7 +68,7 @@ test("populated v1 database migrates to v2 without losing user data", async () =
   v1.close();
 
   const v2 = await openDatabase({ name });
-  assert.equal(v2.version, 3);
+  assert.equal(v2.version, 4);
   const metadata = await new Promise((resolve, reject) => {
     const request = v2.transaction("metadata").objectStore("metadata").get("profile");
     request.onsuccess = () => resolve(request.result);
@@ -78,7 +78,7 @@ test("populated v1 database migrates to v2 without losing user data", async () =
   assert.equal((await getOutboxCommand(v2, "cmd-existing")).status, "SYNC_PENDING");
   assert.equal(v2.objectStoreNames.contains("quarantine"), true);
   assert.equal(v2.objectStoreNames.contains("accounts"), true);
-  assert.equal(v2.objectStoreNames.contains("transaction_drafts"), true);
+  assert.equal(v2.objectStoreNames.contains("transaction_drafts"), true);\n  for (const store of ["categories", "category_name_history", "operation_registry", "transaction_audit_events"]) {\n    assert.equal(v2.objectStoreNames.contains(store), true);\n  }
   v2.close();
   await deleteDatabase(name);
 });
@@ -138,7 +138,7 @@ test("outbox returns original command for exact retry and rejects altered payloa
   await deleteDatabase(name);
 });
 
-test("populated v2 database migrates to v3 preserving P1 records", async () => {
+test("populated v2 database migrates to v4 preserving P1 records", async () => {
   const name = uniqueName();
   const v2 = await new Promise((resolve, reject) => {
     const request = indexedDB.open(name, 2);
@@ -164,9 +164,9 @@ test("populated v2 database migrates to v3 preserving P1 records", async () => {
   });
   v2.close();
   const v3 = await openDatabase({ name });
-  assert.equal(v3.version, 3);
+  assert.equal(v3.version, 4);
   assert.equal(v3.objectStoreNames.contains("accounts"), true);
-  assert.equal(v3.objectStoreNames.contains("transaction_drafts"), true);
+  assert.equal(v3.objectStoreNames.contains("transaction_drafts"), true);\n  for (const store of ["categories", "category_name_history", "operation_registry", "transaction_audit_events"]) {\n    assert.equal(v3.objectStoreNames.contains(store), true);\n  }
   const tx = v3.transaction(["metadata", "command_outbox", "quarantine"], "readonly");
   const values = await Promise.all(["metadata", "command_outbox", "quarantine"].map((store, i) => new Promise((resolve, reject) => {
     const key = ["p2-migration", "p1-cmd", "q1"][i];
