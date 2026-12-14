@@ -27,7 +27,7 @@
     <main>
       <h1>G05 — Migration Capacity Benchmarks</h1>
       <p class="muted">Harness terisolasi untuk migrasi IndexedDB schema v3 ke v4 pada browser perangkat. Setiap eksekusi membuat database sandbox baru dan tidak menggunakan database utama PFM.</p>
-      <div class="warning"><strong>PERINGATAN DATA</strong><br/>Harness hanya membuat database dengan prefix <code>pfm_g05_b01_sandbox_</code> atau <code>pfm_g05_b02_sandbox_</code>. Database utama <code>pfm_local</code> tidak dibuka, dibaca, atau dihapus oleh harness ini.</div>
+      <div class="warning"><strong>PERINGATAN DATA</strong><br/>Harness hanya membuat database dengan prefix <code>pfm_g05_b01_sandbox_</code>, <code>pfm_g05_b02_sandbox_</code>, atau <code>pfm_g05_b03_sandbox_</code>. Database utama <code>pfm_local</code> tidak dibuka, dibaca, atau dihapus oleh harness ini.</div>
       <section class="panel">
         <h2>Profil browser</h2>
         <div id="environment" class="meta"></div>
@@ -52,6 +52,17 @@
         </div>
         <p class="muted">Fixture sintetis: 400 income valid, 400 expense valid, 150 expense dengan kategori tidak dikenal, dan 50 expense dengan kategori income.</p>
         <button id="g05-b02">Jalankan benchmark B02</button>
+      </section>
+      <section class="panel">
+        <h2>G05-B03 — Fixture 5.000 draft</h2>
+        <div class="meta">
+          <div><strong>5.000</strong><br/>Total draft</div>
+          <div><strong>4.000</strong><br/>Referensi valid</div>
+          <div><strong>750</strong><br/>Referensi tidak dikenal</div>
+          <div><strong>250</strong><br/>Referensi beda tipe</div>
+        </div>
+        <p class="muted">Fixture sintetis: 2.000 income valid, 2.000 expense valid, 750 expense dengan kategori tidak dikenal, dan 250 expense dengan kategori income. Total 1.000 draft akan masuk karantina.</p>
+        <button id="g05-b03">Jalankan benchmark B03</button>
       </section>
       <section class="panel">
         <h2>Hasil</h2>
