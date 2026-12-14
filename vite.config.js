@@ -12,6 +12,7 @@ export default defineConfig({
         main: resolve(process.cwd(), "index.html"),
         g05b01: resolve(process.cwd(), "g05-b01.html"),
         g05b04: resolve(process.cwd(), "g05-b04.html"),
+        g05b05: resolve(process.cwd(), "g05-b05.html"),
       },
     },
   },
