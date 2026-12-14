@@ -89,7 +89,8 @@ test("rename retains versioned name history", async () => {
     request.onerror = () => reject(request.error);
   });
   assert.equal(history.length, 2);
-  assert.equal(history[0].name, "Konsumsi");
+  assert.deepEqual(history.map((entry) => entry.categoryVersion).sort(), [1, 2]);
+  assert.equal(history.find((entry) => entry.categoryVersion === 2).name, "Konsumsi");
   db.close();
 });
 
