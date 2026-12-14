@@ -16,7 +16,7 @@ function normalizeName(value) {
 }
 
 function normalizedKey(value) {
-  return normalizeName(value).toLocaleLowerCase("und");
+  return normalizeName(value).toLowerCase();
 }
 
 function stableValue(value) {
@@ -148,7 +148,7 @@ export function createCategoryRepository(db, {
       };
       return execute(db, {
         ...operation, operationType: "CATEGORY_CREATED", aggregateId: id,
-        payload: { category }, stores: [STORES.categories],
+        payload: { type: category.type, name: category.name, parentCategoryId }, stores: [STORES.categories],
         mutate: (tx, complete, fail) => {
           const store = tx.objectStore(STORES.categories);
           const insert = () => {
