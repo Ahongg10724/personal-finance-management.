@@ -5,8 +5,8 @@ const OPERATION_STORE = "operation_registry";
 const AUDIT_STORE = "transaction_audit_events";
 const TYPES = new Set(["income", "expense", "transfer"]);
 const CURRENCIES = new Set(["IDR", "USD", "EUR", "SGD", "MYR", "AUD", "JPY", "CNY", "GBP"]);
-const AMOUNT = /^(?:0|[1-9]\\d*)(?:\\.\\d{1,2})?$/;
-const ZERO_AMOUNT = /^0(?:\\.0{1,2})?$/;
+const AMOUNT = /^(?:0|[1-9]\d*)(?:\.\d{1,2})?$/;
+const ZERO_AMOUNT = /^0(?:\.0{1,2})?$/;
 const UPDATE_FIELDS = new Set([
   "type", "amount", "currency", "categoryId", "accountId",
   "sourceAccountId", "destinationAccountId", "occurredAt", "note",
