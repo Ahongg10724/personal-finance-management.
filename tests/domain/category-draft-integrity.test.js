@@ -19,7 +19,7 @@ async function setup() {
     operationIdFactory: () => `draft-operation-${draftId}`,
   });
   const account = await accounts.create({ name: "Kas", type: "cash", currency: "IDR" });
-  const category = await categories.create({ type: "expense", name: "Makanan" }, { operationId: "category-create" });
+  const category = await categories.create({ type: "expense", name: "Santap Siang" }, { operationId: "category-create" });
   return { db, accounts, categories, drafts, account, category };
 }
 
@@ -31,11 +31,11 @@ test("draft creation validates category and stores immutable category snapshot",
   }, { operationId: "draft-create-1" });
   assert.equal(draft.categoryId, category.id);
   assert.equal(draft.categoryType, "expense");
-  assert.equal(draft.categoryNameSnapshot, "Makanan");
+  assert.equal(draft.categoryNameSnapshot, "Santap Siang");
   assert.equal(draft.categoryVersionSnapshot, 1);
   await categories.rename(category.id, "Konsumsi", { operationId: "category-rename" });
   const persisted = await drafts.get(draft.id);
-  assert.equal(persisted.categoryNameSnapshot, "Makanan");
+  assert.equal(persisted.categoryNameSnapshot, "Santap Siang");
   assert.equal(persisted.categoryVersionSnapshot, 1);
   db.close();
 });
@@ -70,7 +70,7 @@ test("explicit category reselection refreshes snapshot while ordinary edits pres
   }, { operationId: "draft-create-2" });
   await categories.rename(category.id, "Konsumsi", { operationId: "category-rename-2" });
   const unchanged = await drafts.update(draft.id, { note: "catatan" }, { operationId: "draft-update-note" });
-  assert.equal(unchanged.categoryNameSnapshot, "Makanan");
+  assert.equal(unchanged.categoryNameSnapshot, "Santap Siang");
   const refreshed = await drafts.update(draft.id, { categoryId: category.id }, { operationId: "draft-reselect-category" });
   assert.equal(refreshed.categoryNameSnapshot, "Konsumsi");
   assert.equal(refreshed.categoryVersionSnapshot, 2);
