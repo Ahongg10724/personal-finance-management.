@@ -292,7 +292,7 @@ export function createCategoryRepository(db, {
           read.onsuccess = () => {
             const category = read.result;
             try { assertUserCategory(category); } catch (error) { fail(error); return; }
-            if (category.parentCategoryId) { fail(new Error("CATEGORY_ALREADY_CHILD")); return; }
+            if (category.status !== "active") { fail(new Error("CATEGORY_NOT_ACTIVE")); return; }
             getChildren(store, id, (children) => {
               if (children.some((child) => child.status === "active")) {
                 fail(new Error("CATEGORY_HAS_ACTIVE_CHILDREN")); return;
