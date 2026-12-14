@@ -37,7 +37,7 @@ export function normalizeCategoryName(value) {
 }
 
 export function categoryNameKey(value) {
-  return normalizeCategoryName(value).toLocaleLowerCase("und");
+  return normalizeCategoryName(value).toLowerCase();
 }
 
 function ensureStore(db, name, options) {
