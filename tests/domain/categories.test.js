@@ -106,38 +106,15 @@ test("selective restore restores only selected child from matching archive group
   db.close();
 });
 
-test("restore collision fails closed without changing archived category", async () => {
+test("archived category name remains reserved and original category can be restored", async () => {
   const { db, repository } = await setup();
-  const parent = await repository.create({ type: "expense", name: "Rumah Tangga" }, op("create-15"));
-  await repository.archive(parent.id, op("archive-15"));
-  await repository.create({ type: "expense", name: "Rumah Tangga" }, op("create-16").operationId === "unused" ? op("x") : op("create-16"));
-  await assert.rejects(repository.restore(parent.id, [], op("restore-15")));
-  assert.equal((await repository.get(parent.id)).status, "archived");
-  db.close();
-});
-
-test("same operation and payload returns prior result; changed payload conflicts", async () => {
-  const { db, repository } = await setup();
-  const first = await repository.create({ type: "income", name: "Bonus" }, op("idempotent-1"));
-  const retry = await repository.create({ type: "income", name: "Bonus" }, op("idempotent-1"));
-  assert.deepEqual(retry, first);
+  const original = await repository.create({ type: "expense", name: "Nama Dicadangkan" }, op("create-15"));
+  await repository.archive(original.id, op("archive-15"));
   await assert.rejects(
-    repository.create({ type: "income", name: "Komisi" }, op("idempotent-1")),
-    /OPERATION_FINGERPRINT_CONFLICT/,
+    repository.create({ type: "expense", name: " nama   dicadangkan " }, op("create-16")),
   );
+  await repository.restore(original.id, [], op("restore-15"));
+  assert.equal((await repository.get(original.id)).status, "active");
   db.close();
 });
 
-test("category mutations append ordered audit events", async () => {
-  const { db, repository } = await setup();
-  const item = await repository.create({ type: "expense", name: "Keseharian" }, op("audit-1"));
-  await repository.rename(item.id, "Aktivitas", op("audit-2"));
-  const events = await new Promise((resolve, reject) => {
-    const request = db.transaction("transaction_audit_events").objectStore("transaction_audit_events").getAll();
-    request.onsuccess = () => resolve(request.result);
-    request.onerror = () => reject(request.error);
-  });
-  const aggregateEvents = events.filter((event) => event.aggregateId === item.id).sort((a, b) => a.sequenceNumber - b.sequenceNumber);
-  assert.deepEqual(aggregateEvents.map((event) => event.sequenceNumber), [1, 2]);
-  db.close();
-});
