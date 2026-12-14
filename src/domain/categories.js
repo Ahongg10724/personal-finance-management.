@@ -10,7 +10,7 @@ const SYSTEM_PREFIX = "sys-";
 
 function normalizeName(value) {
   if (typeof value !== "string") throw new Error("INVALID_CATEGORY_NAME");
-  const name = value.normalize("NFC").trim().replace(/\\s+/gu, " ");
+  const name = value.normalize("NFC").trim().replace(/\s+/gu, " ");
   if (!name || name.length > 80) throw new Error("INVALID_CATEGORY_NAME");
   return name;
 }
@@ -73,7 +73,8 @@ function execute(db, {
         const complete = (value, eventPayload = payload) => {
           result = value;
           const auditRead = audit.getAll();
-          auditRead.onerror = () => { failure = auditRead.error ?? new Error("AUDIT_READ_FAILED"); tx.abort(); };\n          auditRead.onsuccess = () => {
+          auditRead.onerror = () => { failure = auditRead.error ?? new Error("AUDIT_READ_FAILED"); tx.abort(); };
+          auditRead.onsuccess = () => {
             const sequenceNumber = auditRead.result
               .filter((event) => event.aggregateId === aggregateId)
               .reduce((max, event) => Math.max(max, event.sequenceNumber), 0) + 1;
@@ -153,7 +154,13 @@ export function createCategoryRepository(db, {
           const store = tx.objectStore(STORES.categories);
           const insert = () => {
             const add = store.add(category);
-            add.onsuccess = () => {\n              tx.objectStore(STORES.history).add({\n                id: `${id}:v1`, categoryId: id, categoryVersion: 1, name: category.name,\n                normalizedName: category.normalizedName, operationId: operation.operationId, changedAt: timestamp,\n              });\n              complete(category);\n            };
+            add.onsuccess = () => {
+              tx.objectStore(STORES.history).add({
+                id: `${id}:v1`, categoryId: id, categoryVersion: 1, name: category.name,
+                normalizedName: category.normalizedName, operationId: operation.operationId, changedAt: timestamp,
+              });
+              complete(category);
+            };
             add.onerror = () => fail(add.error ?? new Error("CATEGORY_CREATE_FAILED"));
           };
           if (!parentCategoryId) { insert(); return; }
