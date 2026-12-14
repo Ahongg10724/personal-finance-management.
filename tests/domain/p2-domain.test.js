@@ -23,7 +23,7 @@ async function setup(name = uniqueName()) {
   return { db, accounts, drafts, name };
 }
 
-test("P2 account and draft stores remain available in schema v4", async () => {
+test("P2 schema v3 creates account and draft stores", async () => {
   const { db } = await setup();
   assert.equal(db.version, DATABASE_VERSION);
   assert.equal(db.objectStoreNames.contains("accounts"), true);
@@ -46,11 +46,11 @@ test("account create, update, archive and reload persist locally", async () => {
 test("income and expense drafts persist with required category and account", async () => {
   const { db, accounts, drafts } = await setup();
   const account = await accounts.create({ name: "Bank", type: "bank", currency: "IDR" });
-  const income = await drafts.create({ type: "income", amount: "125000", currency: "IDR", categoryId: "sys-income-salary-v1", accountId: account.id });
-  const expense = await drafts.create({ type: "expense", amount: "25000.50", currency: "IDR", categoryId: "sys-expense-food-v1", accountId: account.id });
+  const income = await drafts.create({ type: "income", amount: "125000", currency: "IDR", categoryId: "salary", accountId: account.id });
+  const expense = await drafts.create({ type: "expense", amount: "25000.50", currency: "IDR", categoryId: "food", accountId: account.id });
   assert.equal((await drafts.get(income.id)).status, "draft");
   assert.equal((await drafts.list({ type: "expense" }))[0].amount, "25000.50");
-  assert.equal((await drafts.get(expense.id)).categoryId, "sys-expense-food-v1");
+  assert.equal((await drafts.get(expense.id)).categoryId, "food");
   db.close();
 });
 
@@ -68,7 +68,7 @@ test("amount contract accepts positive integer and one or two decimals", async (
   const { db, accounts, drafts } = await setup();
   const account = await accounts.create({ name: "Cash", type: "cash", currency: "IDR" });
   for (const amount of ["1", "1000", "1000.5", "1000.50"]) {
-    const draft = await drafts.create({ type: "expense", amount, currency: "IDR", categoryId: "sys-expense-food-v1", accountId: account.id });
+    const draft = await drafts.create({ type: "expense", amount, currency: "IDR", categoryId: "food", accountId: account.id });
     assert.equal(draft.amount, amount);
   }
   db.close();
@@ -79,7 +79,7 @@ test("amount contract rejects zero, negative, malformed, separators and exponent
   const account = await accounts.create({ name: "Cash", type: "cash", currency: "IDR" });
   for (const amount of ["0", "0.0", "0.00", "-1", "-1.00", "10.999", "01", "1,000", "1.000,50", "1e3", " 10", "10 "]) {
     await assert.rejects(
-      drafts.create({ type: "expense", amount, currency: "IDR", categoryId: "sys-expense-food-v1", accountId: account.id }),
+      drafts.create({ type: "expense", amount, currency: "IDR", categoryId: "food", accountId: account.id }),
       /INVALID_AMOUNT/,
       `expected ${amount} to be rejected`,
     );
@@ -90,11 +90,11 @@ test("amount contract rejects zero, negative, malformed, separators and exponent
 test("invalid currency, missing category and invalid account links are rejected", async () => {
   const { db, accounts, drafts } = await setup();
   const idr = await accounts.create({ name: "Cash", type: "cash", currency: "IDR" });
-  await assert.rejects(drafts.create({ type: "expense", amount: "10", currency: "ZZZ", categoryId: "sys-expense-food-v1", accountId: idr.id }), /INVALID_CURRENCY/);
+  await assert.rejects(drafts.create({ type: "expense", amount: "10", currency: "ZZZ", categoryId: "food", accountId: idr.id }), /INVALID_CURRENCY/);
   await assert.rejects(drafts.create({ type: "expense", amount: "10", currency: "IDR", accountId: idr.id }), /CATEGORY_REQUIRED/);
-  await assert.rejects(drafts.create({ type: "income", amount: "10", currency: "USD", categoryId: "sys-income-salary-v1", accountId: idr.id }), /ACCOUNT_CURRENCY_MISMATCH/);
+  await assert.rejects(drafts.create({ type: "income", amount: "10", currency: "USD", categoryId: "salary", accountId: idr.id }), /ACCOUNT_CURRENCY_MISMATCH/);
   await accounts.archive(idr.id);
-  await assert.rejects(drafts.create({ type: "income", amount: "10", currency: "IDR", categoryId: "sys-income-salary-v1", accountId: idr.id }), /ACCOUNT_NOT_ACTIVE/);
+  await assert.rejects(drafts.create({ type: "income", amount: "10", currency: "IDR", categoryId: "salary", accountId: idr.id }), /ACCOUNT_NOT_ACTIVE/);
   db.close();
 });
 
@@ -107,7 +107,7 @@ test("draft update preserves ID and createdAt and rejects immutable fields", asy
     now: () => new Date(Date.parse("2026-12-13T00:00:00.000Z") + clock++ * 1000).toISOString(),
   });
   const account = await accounts.create({ name: "Cash", type: "cash", currency: "IDR" });
-  const draft = await drafts.create({ type: "income", amount: "100", currency: "IDR", categoryId: "sys-income-other-v1", accountId: account.id });
+  const draft = await drafts.create({ type: "income", amount: "100", currency: "IDR", categoryId: "gift", accountId: account.id });
   const updated = await drafts.update(draft.id, { amount: "200", note: "updated" });
   assert.equal(updated.id, draft.id);
   assert.equal(updated.createdAt, draft.createdAt);
@@ -130,7 +130,7 @@ test("account and transaction draft survive database close and reopen", async ()
   const name = uniqueName();
   const first = await setup(name);
   const account = await first.accounts.create({ name: "Reopen Cash", type: "cash", currency: "IDR" });
-  const draft = await first.drafts.create({ type: "expense", amount: "345.67", currency: "IDR", categoryId: "sys-expense-food-v1", accountId: account.id, note: "reopen-check" });
+  const draft = await first.drafts.create({ type: "expense", amount: "345.67", currency: "IDR", categoryId: "food", accountId: account.id, note: "reopen-check" });
   first.db.close();
 
   const reopened = await setup(name);
