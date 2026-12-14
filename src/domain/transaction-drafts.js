@@ -130,7 +130,7 @@ function resolveCategory(tx, input, current, callback, fail) {
 function runMutation(db, {
   operationId, operationType, aggregateId, payload, mutate,
 }) {
-  const payloadFingerprint = fingerprint({ operationType, aggregateId, payload });
+  const payloadFingerprint = fingerprint({ operationType, payload });
   return new Promise((resolve, reject) => {
     const tx = db.transaction([STORE, ACCOUNT_STORE, CATEGORY_STORE, OPERATION_STORE, AUDIT_STORE], "readwrite");
     const registry = tx.objectStore(OPERATION_STORE);
