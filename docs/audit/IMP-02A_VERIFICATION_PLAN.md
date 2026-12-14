@@ -18,7 +18,7 @@ Presence of a test in source code is not evidence that it passed. CI status, tes
 
 ## 2. Implementation test inventory
 
-The following 19 test functions are newly added in this branch. They are implementation tests and must not be represented as the original historical 35 scenarios.
+The following 20 test functions are newly added in this branch. They are implementation tests and must not be represented as the original historical 35 scenarios.
 
 | Test ID | Test file / behavior | Expected result | Evidence | Status |
 |---|---|---|---|---|
@@ -26,7 +26,7 @@ The following 19 test functions are newly added in this branch. They are impleme
 | IMP02A-IT-02 | categories.test.js — create and normalize | User category has normalized identity | CI log | NOT RUN |
 | IMP02A-IT-03 | categories.test.js — uniqueness | Archived name remains reserved; different type may reuse name | CI log | NOT RUN |
 | IMP02A-IT-04 | categories.test.js — hierarchy | Same-type one-level parent only | CI log | NOT RUN |
-| IMP02A-IT-05 | categories.test.js — system governance | System category mutation rejected | CI log | NOT RUN |
+| IMP02A-IT-05 | categories.test.js — controlled child re-parenting | Active same-type root only; one-level hierarchy preserved | CI log | NOT RUN |\n| IMP02A-IT-05 | categories.test.js — system governance | System category mutation rejected | CI log | NOT RUN |
 | IMP02A-IT-06 | categories.test.js — rename history | Rename increments version and writes history | CI log | NOT RUN |
 | IMP02A-IT-07 | categories.test.js — cascade archive | Active children archived in same group | CI log | NOT RUN |
 | IMP02A-IT-08 | categories.test.js — selective restore | Only selected children restored | CI log | NOT RUN |
@@ -59,7 +59,7 @@ All original 13 coverage areas remain mandatory:
 12. Migration rollback.
 13. Android lifecycle and concurrency.
 
-The current 19 implementation tests do not yet cover all details in these areas. In particular, explicit cascade rollback injection, quarantine recovery/rejection/retry, audit tamper/integrity verification, and Android lifecycle/concurrency remain outstanding.
+The current 20 implementation tests do not yet cover all details in these areas. In particular, explicit cascade rollback injection, quarantine recovery/rejection/retry, audit tamper/integrity verification, and Android lifecycle/concurrency remain outstanding.
 
 ## 4. Original AC/test matrix recovery
 
