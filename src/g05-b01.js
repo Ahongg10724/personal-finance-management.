@@ -3,10 +3,12 @@ import { openDatabase } from "./storage/database.js";
 const PREFIXES = Object.freeze({
   "G05-B01": "pfm_g05_b01_sandbox_",
   "G05-B02": "pfm_g05_b02_sandbox_",
+  "G05-B03": "pfm_g05_b03_sandbox_",
 });
 const FIXTURES = Object.freeze({
   "G05-B01": { total: 100, valid: 80, unknown: 15, mismatch: 5, quarantined: 20, income: 40, expense: 40 },
   "G05-B02": { total: 1000, valid: 800, unknown: 150, mismatch: 50, quarantined: 200, income: 400, expense: 400 },
+  "G05-B03": { total: 5000, valid: 4000, unknown: 750, mismatch: 250, quarantined: 1000, income: 2000, expense: 2000 },
 });
 let activeDatabaseName = null;
 let latestReport = null;
