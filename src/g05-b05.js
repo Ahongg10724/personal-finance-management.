@@ -44,7 +44,13 @@ async function createV3Fixture(name) {
   db.close();
 }
 async function inspectDatabase(name) {
-  const db = await openDatabase({ name });
+  // Open without an explicit version: inspection must never trigger an upgrade.
+  const db = await new Promise((resolve, reject) => {
+    const request = indexedDB.open(name);
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error || new Error("INSPECTION_OPEN_FAILED"));
+    request.onblocked = () => reject(new Error("INSPECTION_OPEN_BLOCKED"));
+  });
   const version = db.version;
   let rows = [];
   if (db.objectStoreNames.contains("transaction_drafts")) {
