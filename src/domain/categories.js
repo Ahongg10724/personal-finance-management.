@@ -73,7 +73,7 @@ function execute(db, {
         const complete = (value, eventPayload = payload) => {
           result = value;
           const auditRead = audit.getAll();
-          auditRead.onsuccess = () => {
+          auditRead.onerror = () => { failure = auditRead.error ?? new Error("AUDIT_READ_FAILED"); tx.abort(); };\n          auditRead.onsuccess = () => {
             const sequenceNumber = auditRead.result
               .filter((event) => event.aggregateId === aggregateId)
               .reduce((max, event) => Math.max(max, event.sequenceNumber), 0) + 1;
@@ -148,12 +148,12 @@ export function createCategoryRepository(db, {
       };
       return execute(db, {
         ...operation, operationType: "CATEGORY_CREATED", aggregateId: id,
-        payload: { type: category.type, name: category.name, parentCategoryId }, stores: [STORES.categories],
+        payload: { type: category.type, name: category.name, parentCategoryId }, stores: [STORES.categories, STORES.history],
         mutate: (tx, complete, fail) => {
           const store = tx.objectStore(STORES.categories);
           const insert = () => {
             const add = store.add(category);
-            add.onsuccess = () => complete(category);
+            add.onsuccess = () => {\n              tx.objectStore(STORES.history).add({\n                id: `${id}:v1`, categoryId: id, categoryVersion: 1, name: category.name,\n                normalizedName: category.normalizedName, operationId: operation.operationId, changedAt: timestamp,\n              });\n              complete(category);\n            };
             add.onerror = () => fail(add.error ?? new Error("CATEGORY_CREATE_FAILED"));
           };
           if (!parentCategoryId) { insert(); return; }
@@ -296,7 +296,7 @@ export function createCategoryRepository(db, {
                 if (!parent || parent.status !== "active" || parent.parentCategoryId || parent.type !== category.type) {
                   fail(new Error("INVALID_CATEGORY_PARENT")); return;
                 }
-                const next = { ...category, parentCategoryId, categoryVersion: category.categoryVersion + 1, updatedAt: now() };
+                const next = { ...category, parentCategoryId, updatedAt: now() };
                 const write = store.put(next);
                 write.onsuccess = () => complete(next);
                 write.onerror = () => fail(write.error);
