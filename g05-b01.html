@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#101827" />
-    <title>PFM — G05-B01 Migration Benchmark</title>
+    <title>PFM — G05 Migration Benchmarks</title>
     <style>
       :root { font-family: Inter, system-ui, sans-serif; color: #172033; background: #f3f5f8; }
       body { margin: 0; padding: 20px; }
@@ -25,30 +25,40 @@
   </head>
   <body>
     <main>
-      <h1>G05-B01 — Benchmark Migrasi 100 Draft</h1>
-      <p class="muted">Harness terisolasi untuk menguji migrasi IndexedDB schema v3 ke v4 pada browser perangkat. Tidak menggunakan database utama PFM.</p>
-      <div class="warning"><strong>PERINGATAN DATA</strong><br/>Harness hanya membuat database bernama <code>pfm_g05_b01_sandbox_*</code>. Jangan mengubah nama prefix. Database utama <code>pfm_local</code> tidak dibuka, dibaca, atau dihapus oleh harness ini.</div>
+      <h1>G05 — Migration Capacity Benchmarks</h1>
+      <p class="muted">Harness terisolasi untuk migrasi IndexedDB schema v3 ke v4 pada browser perangkat. Setiap eksekusi membuat database sandbox baru dan tidak menggunakan database utama PFM.</p>
+      <div class="warning"><strong>PERINGATAN DATA</strong><br/>Harness hanya membuat database dengan prefix <code>pfm_g05_b01_sandbox_</code> atau <code>pfm_g05_b02_sandbox_</code>. Database utama <code>pfm_local</code> tidak dibuka, dibaca, atau dihapus oleh harness ini.</div>
       <section class="panel">
         <h2>Profil browser</h2>
         <div id="environment" class="meta"></div>
       </section>
       <section class="panel">
-        <h2>Fixture B01</h2>
+        <h2>G05-B01 — Fixture 100 draft</h2>
         <div class="meta">
           <div><strong>100</strong><br/>Total draft</div>
-          <div><strong>80</strong><br/>Referensi kategori valid</div>
+          <div><strong>80</strong><br/>Referensi valid</div>
           <div><strong>15</strong><br/>Referensi tidak dikenal</div>
           <div><strong>5</strong><br/>Referensi beda tipe</div>
         </div>
-        <p class="muted">Semua data bersifat sintetis. Fixture: 40 income valid, 40 expense valid, 15 expense dengan kategori tidak dikenal, dan 5 expense dengan kategori income.</p>
-        <button id="run">Jalankan benchmark B01</button>
-        <button id="download" class="secondary" disabled>Unduh laporan JSON</button>
-        <button id="cleanup" class="secondary" disabled>Hapus database sandbox ini</button>
+        <button id="g05-b01">Jalankan B01</button>
+      </section>
+      <section class="panel">
+        <h2>G05-B02 — Fixture 1.000 draft</h2>
+        <div class="meta">
+          <div><strong>1.000</strong><br/>Total draft</div>
+          <div><strong>800</strong><br/>Referensi valid</div>
+          <div><strong>150</strong><br/>Referensi tidak dikenal</div>
+          <div><strong>50</strong><br/>Referensi beda tipe</div>
+        </div>
+        <p class="muted">Fixture sintetis: 400 income valid, 400 expense valid, 150 expense dengan kategori tidak dikenal, dan 50 expense dengan kategori income.</p>
+        <button id="g05-b02">Jalankan benchmark B02</button>
       </section>
       <section class="panel">
         <h2>Hasil</h2>
         <p id="status" class="status">Menunggu eksekusi.</p>
         <pre id="output">Belum ada hasil benchmark.</pre>
+        <button id="download" class="secondary" disabled>Unduh laporan JSON</button>
+        <button id="cleanup" class="secondary" disabled>Hapus database sandbox ini</button>
       </section>
     </main>
     <script type="module" src="/src/g05-b01.js"></script>
