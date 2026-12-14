@@ -1,4 +1,4 @@
-import { openDatabase } from "./storage/database.js";
+import { openDatabase, applySchemaUpgrade } from "./storage/database.js";
 
 const PREFIX = "pfm_g05_b05_sandbox_";
 const createdNames = new Set();
@@ -68,9 +68,8 @@ async function blockedUpgradeScenario() {
       blockedObserved = true;
       blocker.close();
     };
-    request.onupgradeneeded = () => {
-      const db = request.result;
-      if (!db.objectStoreNames.contains("b05_upgrade_marker")) db.createObjectStore("b05_upgrade_marker");
+    request.onupgradeneeded = (event) => {
+      applySchemaUpgrade(request.result, request.transaction, event.oldVersion, event.newVersion);
     };
     request.onsuccess = () => {
       const db = request.result;
