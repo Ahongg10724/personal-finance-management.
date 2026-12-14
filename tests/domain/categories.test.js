@@ -63,7 +63,7 @@ test("creates one-level same-type hierarchy and rejects invalid parent", async (
 
 test("reparents a user child only to an active same-type root", async () => {
   const { db, repository } = await setup();
-  const firstParent = await repository.create({ type: "expense", name: "Transportasi" }, op("reparent-parent-1"));
+  const firstParent = await repository.create({ type: "expense", name: "Transportasi Pribadi" }, op("reparent-parent-1"));
   const secondParent = await repository.create({ type: "expense", name: "Mobilitas" }, op("reparent-parent-2"));
   const child = await repository.create({ type: "expense", name: "Parkir", parentCategoryId: firstParent.id }, op("reparent-child"));
   const moved = await repository.reparent(child.id, secondParent.id, op("reparent-operation"));
@@ -88,7 +88,7 @@ test("rename retains versioned name history", async () => {
     request.onsuccess = () => resolve(request.result);
     request.onerror = () => reject(request.error);
   });
-  assert.equal(history.length, 1);
+  assert.equal(history.length, 2);
   assert.equal(history[0].name, "Konsumsi");
   db.close();
 });
@@ -107,7 +107,7 @@ test("selective restore restores only selected child from matching archive group
   const { db, repository } = await setup();
   const parent = await repository.create({ type: "expense", name: "Keluarga" }, op("create-12"));
   const childA = await repository.create({ type: "expense", name: "Pangan", parentCategoryId: parent.id }, op("create-13"));
-  const childB = await repository.create({ type: "expense", name: "Pendidikan", parentCategoryId: parent.id }, op("create-14"));
+  const childB = await repository.create({ type: "expense", name: "Kursus", parentCategoryId: parent.id }, op("create-14"));
   await repository.archive(parent.id, op("archive-12"));
   await repository.restore(parent.id, [childA.id], op("restore-12"));
   assert.equal((await repository.get(parent.id)).status, "active");
