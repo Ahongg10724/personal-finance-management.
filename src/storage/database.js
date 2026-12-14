@@ -31,7 +31,7 @@ export const SYSTEM_CATEGORIES = Object.freeze([
 
 export function normalizeCategoryName(value) {
   if (typeof value !== "string") throw new Error("INVALID_CATEGORY_NAME");
-  const normalized = value.normalize("NFC").trim().replace(/\\s+/gu, " ");
+  const normalized = value.normalize("NFC").trim().replace(/\s+/gu, " ");
   if (!normalized || normalized.length > 80) throw new Error("INVALID_CATEGORY_NAME");
   return normalized;
 }
@@ -187,9 +187,9 @@ export function openDatabase({
   if (!indexedDBFactory) return Promise.reject(new Error("INDEXEDDB_UNAVAILABLE"));
   return new Promise((resolve, reject) => {
     const request = indexedDBFactory.open(name, version);
-    request.onupgradeneeded = () => {
+    request.onupgradeneeded = (event) => {
       try {
-        applySchemaUpgrade(request.result, request.transaction, request.oldVersion, request.newVersion, migrationHook);
+        applySchemaUpgrade(request.result, request.transaction, event.oldVersion, event.newVersion, migrationHook);
       } catch (error) {
         request.transaction.abort();
         reject(error);
