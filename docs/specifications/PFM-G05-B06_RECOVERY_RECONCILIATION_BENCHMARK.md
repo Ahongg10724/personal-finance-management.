@@ -20,7 +20,7 @@ This specification carries forward the accepted Founder decisions for:
 - **CT-03 Atomicity Boundary:** domain mutation, operation registry and audit event commit in one coordinated IndexedDB transaction; no external/network work inside that transaction; success is reported only after IndexedDB transaction `complete`; Unknown must be reconciled before retry.
 - **F09/F10 reconciliation and fingerprint decisions:** reconciliation outcomes are COMMITTED, NOT_COMMITTED or UNKNOWN; UNKNOWN is fail-closed; pending/unknown identity cannot be discarded; canonical decision payload is distinct from resolution envelope; fingerprint binds payload to schema identity/version; canonicalization is deterministic. F10-A01 requires NFC/UTF-8, pinned Unicode version, preserving case and diacritics, and no global NFKC. Typed numeric canonicalization remains unresolved and is excluded from equivalence assertions in this benchmark.
 
-The above are governing decision baselines carried from Founder decisions. The corresponding standalone CT/F09/F10 contract documents are not present in the inspected branch documentation directory; therefore this file records the decision baseline but does not claim that the full contract document set has been reconciled or locked.
+The above are governing decision baselines carried from Founder decisions. The corresponding standalone CT/F09/F10 contract documents are not present in the inspected branch documentation directory; therefore this file records the decision baseline but does not claim that the full contract document set has been reconciled or locked. The current application code also does not expose a dedicated reconciliation service/API. Any COMMITTED/NOT_COMMITTED/UNKNOWN classification in this benchmark is therefore a benchmark-level evidence evaluator, not proof that the application already implements the complete CT-01/F09 reconciliation workflow.
 
 ## 3. Scope
 
@@ -101,7 +101,7 @@ Verify operationId, stored fingerprint, result reference, eventId, aggregateId, 
 
 ## 8. Implementation alignment findings to carry into review
 
-The inspected branch implementation currently uses JSON serialization of recursively key-sorted objects for its operation fingerprint. The inspected category and draft mutation paths store an operation-registry record with `outcomeState: "COMPLETED"`, a result reference, and an audit event in the same transaction. These are implementation observations, not proof of full F10 compliance.
+The inspected branch implementation currently uses JSON serialization of recursively key-sorted objects for its operation fingerprint. The inspected category and draft mutation paths store an operation-registry record with `outcomeState: "COMPLETED"`, a result reference, and an audit event in the same transaction. These are implementation observations, not proof of full F10 compliance. The inspected code does not expose an application-level operation-outcome reconciliation API; the benchmark can inspect persistent records and apply the agreed classification rules, but must not describe that evaluator as a shipped recovery feature.
 
 Before harness design is approved, the consistency review must resolve or explicitly bound:
 - Current fingerprint construction does not visibly include a schema ID/version in the fingerprint input.
