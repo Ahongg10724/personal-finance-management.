@@ -95,7 +95,7 @@ The JSON report must include:
 
 Do not include personal data, account data, or production database contents. The fingerprint itself may be reported only for synthetic payloads.
 
-## 6. Acceptance decision rules
+## 6. Application-versus-harness boundary\n\nThe current branch has repository mutation paths that write domain state, operation registry, and audit event in a coordinated IndexedDB transaction. It does not expose a dedicated operation-outcome reconciliation service/API. The harness may implement a read-only evaluator over the three persistent stores to classify the synthetic evidence as COMMITTED, NOT_COMMITTED, or UNKNOWN. This verifies the benchmark's evidence rules and storage invariants; it does not certify an application-level recovery workflow. A production-grade CT-01 reconciliation service remains a separate implementation gap and must not be silently introduced by this benchmark.\n\n## 7. Acceptance decision rules
 
 - Overall PASS only if every applicable AC passes and all required scenarios complete.
 - A scenario returning UNKNOWN is not a PASS; overall status must be FAIL or BLOCKED according to whether the test ran but evidence was ambiguous, or could not execute.
@@ -103,7 +103,7 @@ Do not include personal data, account data, or production database contents. The
 - No scenario may infer commit from a caller-visible response alone; the post-reopen persistent evidence is authoritative.
 - A test harness must not claim it validates the full canonical fingerprint contract while F10 schema-binding/Unicode/numeric rules are unresolved or not implemented.
 
-## 7. Cleanup protocol
+## 8. Cleanup protocol
 
 1. Download/export the complete JSON report before cleanup.
 2. Show the exact database names registered by the current page session.
@@ -112,7 +112,7 @@ Do not include personal data, account data, or production database contents. The
 5. Record each deletion outcome; a blocked or failed deletion remains visible as not deleted.
 6. Never enumerate or delete arbitrary IndexedDB databases.
 
-## 8. Known limitations and open gates
+## 9. Known limitations and open gates
 
 - Standalone CT-01/CT-02/CT-03 and F09/F10 contract documents were not found in the inspected branch documentation tree. The specification therefore uses accepted Founder decision summaries as the contract baseline; full document-level traceability remains open.
 - F10-A02 typed numeric canonicalization is unresolved; numeric semantic-equivalence tests are excluded.
@@ -121,7 +121,7 @@ Do not include personal data, account data, or production database contents. The
 - Quarantine recovery and draft deletion are excluded because no corresponding recovery contract/API or idempotent audited deletion path was verified in the inspected code.
 - This is browser-session synthetic verification only; it does not establish power-loss durability, multi-device consistency, server synchronization, or production recovery.
 
-## 9. Stop conditions
+## 10. Stop conditions
 
 Stop before execution and report a contract gap if:
 - The operation identity/fingerprint rules cannot be represented without contradicting an accepted decision.
